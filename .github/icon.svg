@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">A rising golden arrow over a sales chart</title>
+  <defs>
+    <linearGradient id="sky" x2=".74" y2="1">
+      <stop stop-color="#16455e"/><stop offset="1" stop-color="#081b33"/>
+    </linearGradient>
+    <linearGradient id="a" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#77fff0"/><stop offset="1" stop-color="#18bbb8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#sky)" stroke="#77fff0" stroke-width="2" stroke-opacity=".5"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 42V33Q13 13 34 13H55M73 115H94Q115 115 115 94V85" fill="none" stroke="#77fff0" stroke-width="2" opacity=".25"/>
+    <rect x="23" y="76" width="17" height="23" rx="5" fill="url(#a)"/><rect x="47" y="65" width="17" height="34" rx="5" fill="url(#a)"/><rect x="71" y="55" width="17" height="44" rx="5" fill="url(#a)"/><rect x="95" y="47" width="12" height="52" rx="5" fill="url(#a)"/><path d="M23 63L49 44L65 48L98 24M81 23L100 22L99 39" fill="none" stroke="#ffc55f" stroke-width="7"/><circle cx="23" cy="63" r="5" fill="#f7fcff"/><g transform="translate(31 29) scale(0.7)"><path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z" fill="#f7fcff"/></g>
+  </g>
+</svg>
