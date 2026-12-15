@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Search, Filter, ShoppingCart, Edit, Trash2, Eye, FileText } from 'lucide-react'
 import { DataTable, api } from '@erp-modules/shared'
@@ -100,7 +100,7 @@ export function SalesOrderList() {
       header: 'Status',
       cell: ({ row }: any) => {
         const status = row.getValue('status')
-        const statusColors = {
+        const statusColors: Record<string, string> = {
           draft: 'bg-gray-100 text-gray-800',
           pending: 'bg-yellow-100 text-yellow-800',
           confirmed: 'bg-blue-100 text-blue-800',

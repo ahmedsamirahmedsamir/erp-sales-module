@@ -1,15 +1,12 @@
 module github.com/linearbits/erp-sales-module
 
-go 1.21
+go 1.24.0
 
 require (
-	github.com/go-chi/chi/v5 v5.0.10
-	github.com/jmoiron/sqlx v1.3.5
-	github.com/linearbits/erp-backend/pkg/module-sdk v0.0.0
+	github.com/ahmedsamirahmedsamir/erp-shared-module v0.0.0-20261215165316-98ea78cb3d9c
+	github.com/go-chi/chi/v5 v5.4.0
+	github.com/jmoiron/sqlx v1.4.0
 	go.uber.org/zap v1.26.0
 )
 
-require go.uber.org/multierr v1.10.0 // indirect
-
-// Use local SDK
-replace github.com/linearbits/erp-backend/pkg/module-sdk => /Users/ahmedsamir/ai-workspace/linearbits-erp/erp/backend/pkg/module-sdk
+require go.uber.org/multierr v1.11.0 // indirect

@@ -1,6 +1,5 @@
-import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Target, TrendingUp, Users, DollarSign } from 'lucide-react'
+import { Target, TrendingUp, DollarSign } from 'lucide-react'
 import { api, LoadingSpinner } from '@erp-modules/shared'
 
 interface PipelineStage {

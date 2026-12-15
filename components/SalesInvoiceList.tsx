@@ -1,11 +1,10 @@
-import React, { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Receipt, Download, DollarSign } from 'lucide-react'
-import { 
-  api, DataTable, LoadingSpinner, StatusBadge, 
-  ActionButtons, EmptyState 
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Plus, Receipt, Download } from 'lucide-react'
+import {
+    api, DataTable, LoadingSpinner, StatusBadge,
+    ActionButtons, EmptyState
 } from '@erp-modules/shared'
-import toast from 'react-hot-toast'
 
 interface SalesInvoice {
   id: string
@@ -22,7 +21,6 @@ interface SalesInvoice {
 
 export function SalesInvoiceList() {
   const [statusFilter, setStatusFilter] = useState('')
-  const queryClient = useQueryClient()
 
   const { data: invoices, isLoading } = useQuery({
     queryKey: ['sales-invoices', statusFilter],
