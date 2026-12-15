@@ -1,8 +1,6 @@
-import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { 
-  TrendingUp, DollarSign, ShoppingCart, Target, 
-  Users, Calendar, BarChart3, PieChart 
+import {
+    TrendingUp, DollarSign, ShoppingCart, Target
 } from 'lucide-react'
 import { api, LoadingSpinner } from '@erp-modules/shared'
 

@@ -1,10 +1,9 @@
-import React from 'react'
-import { 
-  BarChart3, ShoppingCart, FileText, Receipt, 
-  TrendingUp, Target 
+import {
+    BarChart3, ShoppingCart, FileText, Receipt,
+    TrendingUp, Target
 } from 'lucide-react'
 import { TabContainer } from '@erp-modules/shared'
-import { SalesDashboard } from './SalesDashboard'
+import SalesDashboard from './SalesDashboard'
 import { SalesOrderList } from './SalesOrderList'
 import { SalesQuoteList } from './SalesQuoteList'
 import { SalesInvoiceList } from './SalesInvoiceList'

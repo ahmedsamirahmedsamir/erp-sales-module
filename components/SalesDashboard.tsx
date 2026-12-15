@@ -1,4 +1,3 @@
-import React from 'react'
 import { TrendingUp, Target, FileText, DollarSign, BarChart3, Briefcase, Package } from 'lucide-react'
 import { ModuleDashboard, useModuleQuery } from '@erp-modules/shared'
 import { OverviewTab } from './tabs/OverviewTab'

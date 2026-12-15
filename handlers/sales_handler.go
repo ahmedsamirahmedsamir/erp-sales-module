@@ -10,7 +10,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
-	sdk "github.com/linearbits/erp-backend/pkg/module-sdk"
+	"github.com/ahmedsamirahmedsamir/erp-shared-module/pluginutil"
 	"go.uber.org/zap"
 )
 
@@ -168,7 +168,7 @@ func (h *SalesHandler) GetSalesOrders(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales orders")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales orders")
 		return
 	}
 	defer rows.Close()
@@ -211,7 +211,7 @@ func (h *SalesHandler) GetSalesOrders(w http.ResponseWriter, r *http.Request) {
 		orders = append(orders, order)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"orders": orders,
 		"count":  len(orders),
 	})
@@ -222,7 +222,7 @@ func (h *SalesHandler) GetSalesOrder(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid order ID")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid order ID")
 		return
 	}
 
@@ -251,11 +251,11 @@ func (h *SalesHandler) GetSalesOrder(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			sdk.WriteError(w, http.StatusNotFound, "Sales order not found")
+			pluginutil.WriteError(w, http.StatusNotFound, "Sales order not found")
 			return
 		}
 		// Error:"Failed to fetch sales order", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales order")
 		return
 	}
 
@@ -314,7 +314,7 @@ func (h *SalesHandler) GetSalesOrder(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, order)
+	pluginutil.WriteJSON(w, http.StatusOK, order)
 }
 
 // CreateSalesOrder creates a new sales order
@@ -333,19 +333,19 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid request body")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
 	if len(req.Items) == 0 {
-		sdk.WriteError(w, http.StatusBadRequest, "At least one item is required")
+		pluginutil.WriteError(w, http.StatusBadRequest, "At least one item is required")
 		return
 	}
 
 	// Parse order date
 	orderDate, err := time.Parse("2006-01-02", req.OrderDate)
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid order date format")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid order date format")
 		return
 	}
 
@@ -353,7 +353,7 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	if req.RequiredDate != nil {
 		rd, err := time.Parse("2006-01-02", *req.RequiredDate)
 		if err != nil {
-			sdk.WriteError(w, http.StatusBadRequest, "Invalid required date format")
+			pluginutil.WriteError(w, http.StatusBadRequest, "Invalid required date format")
 			return
 		}
 		requiredDate = &rd
@@ -366,7 +366,7 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	tx, err := h.db.Beginx()
 	if err != nil {
 		// Error:"Failed to begin transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create order")
 		return
 	}
 	defer tx.Rollback()
@@ -404,7 +404,7 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 
 	if err != nil {
 		// Error:"Failed to create sales order", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create sales order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create sales order")
 		return
 	}
 
@@ -420,7 +420,7 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 			item.DiscountPercent, item.DiscountAmount, item.Notes)
 		if err != nil {
 			// Error:"Failed to create order item", zap.Error(err))
-			sdk.WriteError(w, http.StatusInternalServerError, "Failed to create order item")
+			pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create order item")
 			return
 		}
 	}
@@ -428,11 +428,11 @@ func (h *SalesHandler) CreateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	// Commit transaction
 	if err = tx.Commit(); err != nil {
 		// Error:"Failed to commit transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create order")
 		return
 	}
 
-	sdk.WriteJSON(w, http.StatusCreated, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusCreated, map[string]interface{}{
 		"order_id":     orderID,
 		"order_number": orderNumber,
 		"created_at":   createdAt,
@@ -446,7 +446,7 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid order ID")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid order ID")
 		return
 	}
 
@@ -461,7 +461,7 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid request body")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
@@ -478,7 +478,7 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	if req.RequiredDate != nil {
 		rd, err := time.Parse("2006-01-02", *req.RequiredDate)
 		if err != nil {
-			sdk.WriteError(w, http.StatusBadRequest, "Invalid required date format")
+			pluginutil.WriteError(w, http.StatusBadRequest, "Invalid required date format")
 			return
 		}
 		setParts = append(setParts, fmt.Sprintf("required_date = $%d", argIndex))
@@ -488,7 +488,7 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	if req.ShippedDate != nil {
 		sd, err := time.Parse("2006-01-02", *req.ShippedDate)
 		if err != nil {
-			sdk.WriteError(w, http.StatusBadRequest, "Invalid shipped date format")
+			pluginutil.WriteError(w, http.StatusBadRequest, "Invalid shipped date format")
 			return
 		}
 		setParts = append(setParts, fmt.Sprintf("shipped_date = $%d", argIndex))
@@ -517,7 +517,7 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if len(setParts) == 0 {
-		sdk.WriteError(w, http.StatusBadRequest, "No fields to update")
+		pluginutil.WriteError(w, http.StatusBadRequest, "No fields to update")
 		return
 	}
 
@@ -532,23 +532,23 @@ func (h *SalesHandler) UpdateSalesOrder(w http.ResponseWriter, r *http.Request) 
 	result, err := h.db.Exec(query, args...)
 	if err != nil {
 		// Error:"Failed to update sales order", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to update sales order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to update sales order")
 		return
 	}
 
 	rowsAffected, err := result.RowsAffected()
 	if err != nil {
 		// Error:"Failed to get rows affected", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to update sales order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to update sales order")
 		return
 	}
 
 	if rowsAffected == 0 {
-		sdk.WriteError(w, http.StatusNotFound, "Sales order not found")
+		pluginutil.WriteError(w, http.StatusNotFound, "Sales order not found")
 		return
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"message": "Sales order updated successfully",
 	})
 }
@@ -595,7 +595,7 @@ func (h *SalesHandler) GetSalesQuotes(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
 		// Error:"Failed to fetch sales quotes", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales quotes")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales quotes")
 		return
 	}
 	defer rows.Close()
@@ -637,7 +637,7 @@ func (h *SalesHandler) GetSalesQuotes(w http.ResponseWriter, r *http.Request) {
 		quotes = append(quotes, quote)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"quotes": quotes,
 		"count":  len(quotes),
 	})
@@ -656,19 +656,19 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid request body")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
 	if len(req.Items) == 0 {
-		sdk.WriteError(w, http.StatusBadRequest, "At least one item is required")
+		pluginutil.WriteError(w, http.StatusBadRequest, "At least one item is required")
 		return
 	}
 
 	// Parse quote date
 	quoteDate, err := time.Parse("2006-01-02", req.QuoteDate)
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid quote date format")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid quote date format")
 		return
 	}
 
@@ -676,7 +676,7 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 	if req.ValidUntil != nil {
 		vu, err := time.Parse("2006-01-02", *req.ValidUntil)
 		if err != nil {
-			sdk.WriteError(w, http.StatusBadRequest, "Invalid valid until date format")
+			pluginutil.WriteError(w, http.StatusBadRequest, "Invalid valid until date format")
 			return
 		}
 		validUntil = &vu
@@ -689,7 +689,7 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 	tx, err := h.db.Beginx()
 	if err != nil {
 		// Error:"Failed to begin transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create quote")
 		return
 	}
 	defer tx.Rollback()
@@ -725,7 +725,7 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 
 	if err != nil {
 		// Error:"Failed to create sales quote", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create sales quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create sales quote")
 		return
 	}
 
@@ -741,7 +741,7 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 			item.DiscountPercent, item.DiscountAmount, item.Notes)
 		if err != nil {
 			// Error:"Failed to create quote item", zap.Error(err))
-			sdk.WriteError(w, http.StatusInternalServerError, "Failed to create quote item")
+			pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create quote item")
 			return
 		}
 	}
@@ -749,11 +749,11 @@ func (h *SalesHandler) CreateSalesQuote(w http.ResponseWriter, r *http.Request) 
 	// Commit transaction
 	if err = tx.Commit(); err != nil {
 		// Error:"Failed to commit transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create quote")
 		return
 	}
 
-	sdk.WriteJSON(w, http.StatusCreated, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusCreated, map[string]interface{}{
 		"quote_id":     quoteID,
 		"quote_number": quoteNumber,
 		"created_at":   createdAt,
@@ -767,7 +767,7 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 	idStr := chi.URLParam(r, "id")
 	quoteID, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "Invalid quote ID")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Invalid quote ID")
 		return
 	}
 
@@ -792,11 +792,11 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			sdk.WriteError(w, http.StatusNotFound, "Quote not found or not in draft status")
+			pluginutil.WriteError(w, http.StatusNotFound, "Quote not found or not in draft status")
 			return
 		}
 		// Error:"Failed to fetch quote", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch quote")
 		return
 	}
 
@@ -807,7 +807,7 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 	tx, err := h.db.Beginx()
 	if err != nil {
 		// Error:"Failed to begin transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to convert quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to convert quote")
 		return
 	}
 	defer tx.Rollback()
@@ -836,7 +836,7 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 
 	if err != nil {
 		// Error:"Failed to create sales order", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to create sales order")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to create sales order")
 		return
 	}
 
@@ -852,7 +852,7 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 	_, err = tx.Exec(copyItemsQuery, orderID, quoteID)
 	if err != nil {
 		// Error:"Failed to copy quote items", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to copy quote items")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to copy quote items")
 		return
 	}
 
@@ -860,18 +860,18 @@ func (h *SalesHandler) ConvertQuoteToOrder(w http.ResponseWriter, r *http.Reques
 	_, err = tx.Exec("UPDATE sales_quotes SET status = 'accepted' WHERE id = $1", quoteID)
 	if err != nil {
 		// Error:"Failed to update quote status", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to update quote status")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to update quote status")
 		return
 	}
 
 	// Commit transaction
 	if err = tx.Commit(); err != nil {
 		// Error:"Failed to commit transaction", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to convert quote")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to convert quote")
 		return
 	}
 
-	sdk.WriteJSON(w, http.StatusCreated, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusCreated, map[string]interface{}{
 		"order_id":     orderID,
 		"order_number": orderNumber,
 		"created_at":   createdAt,
@@ -888,7 +888,7 @@ func (h *SalesHandler) GetSalesReport(w http.ResponseWriter, r *http.Request) {
 	endDate := r.URL.Query().Get("end_date")
 
 	if startDate == "" || endDate == "" {
-		sdk.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
 		return
 	}
 
@@ -918,11 +918,11 @@ func (h *SalesHandler) GetSalesReport(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		// Error:"Failed to generate sales report", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to generate sales report")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to generate sales report")
 		return
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, report)
+	pluginutil.WriteJSON(w, http.StatusOK, report)
 }
 
 // Advanced Sales Features
@@ -952,7 +952,7 @@ func (h *SalesHandler) GetSalesPipeline(w http.ResponseWriter, r *http.Request) 
 	rows, err := h.db.Query(query)
 	if err != nil {
 		// Error:"Failed to fetch sales pipeline", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales pipeline")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales pipeline")
 		return
 	}
 	defer rows.Close()
@@ -967,7 +967,7 @@ func (h *SalesHandler) GetSalesPipeline(w http.ResponseWriter, r *http.Request) 
 		pipeline = append(pipeline, stage)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"pipeline": pipeline,
 		"period":   "30_days",
 	})
@@ -1031,7 +1031,7 @@ func (h *SalesHandler) GetSalesForecast(w http.ResponseWriter, r *http.Request) 
 	rows, err := h.db.Query(forecastQuery)
 	if err != nil {
 		// Error:"Failed to fetch sales forecast", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales forecast")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales forecast")
 		return
 	}
 	defer rows.Close()
@@ -1049,7 +1049,7 @@ func (h *SalesHandler) GetSalesForecast(w http.ResponseWriter, r *http.Request) 
 	// Simple linear regression for forecasting
 	forecast := h.calculateSalesForecast(historicalData, groupBy)
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"historical_data": historicalData,
 		"forecast":        forecast,
 		"period":          period,
@@ -1101,7 +1101,7 @@ func (h *SalesHandler) GetTopCustomers(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.Query(query, limit)
 	if err != nil {
 		// Error:"Failed to fetch top customers", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch top customers")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch top customers")
 		return
 	}
 	defer rows.Close()
@@ -1121,7 +1121,7 @@ func (h *SalesHandler) GetTopCustomers(w http.ResponseWriter, r *http.Request) {
 		customers = append(customers, customer)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"customers": customers,
 		"period":    period,
 		"count":     len(customers),
@@ -1135,7 +1135,7 @@ func (h *SalesHandler) GetSalesPerformance(w http.ResponseWriter, r *http.Reques
 	salesRepID := r.URL.Query().Get("sales_rep_id")
 
 	if startDate == "" || endDate == "" {
-		sdk.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
 		return
 	}
 
@@ -1169,7 +1169,7 @@ func (h *SalesHandler) GetSalesPerformance(w http.ResponseWriter, r *http.Reques
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
 		// Error:"Failed to fetch sales performance", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales performance")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch sales performance")
 		return
 	}
 	defer rows.Close()
@@ -1193,7 +1193,7 @@ func (h *SalesHandler) GetSalesPerformance(w http.ResponseWriter, r *http.Reques
 		performance = append(performance, perf)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"performance": performance,
 		"period":      fmt.Sprintf("%s to %s", startDate, endDate),
 		"count":       len(performance),
@@ -1211,7 +1211,7 @@ func (h *SalesHandler) GetProductSalesAnalysis(w http.ResponseWriter, r *http.Re
 	}
 
 	if startDate == "" || endDate == "" {
-		sdk.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
+		pluginutil.WriteError(w, http.StatusBadRequest, "Start date and end date are required")
 		return
 	}
 
@@ -1238,7 +1238,7 @@ func (h *SalesHandler) GetProductSalesAnalysis(w http.ResponseWriter, r *http.Re
 	rows, err := h.db.Query(query, startDate, endDate, limit)
 	if err != nil {
 		// Error:"Failed to fetch product sales analysis", zap.Error(err))
-		sdk.WriteError(w, http.StatusInternalServerError, "Failed to fetch product sales analysis")
+		pluginutil.WriteError(w, http.StatusInternalServerError, "Failed to fetch product sales analysis")
 		return
 	}
 	defer rows.Close()
@@ -1263,7 +1263,7 @@ func (h *SalesHandler) GetProductSalesAnalysis(w http.ResponseWriter, r *http.Re
 		analysis = append(analysis, item)
 	}
 
-	sdk.WriteJSON(w, http.StatusOK, map[string]interface{}{
+	pluginutil.WriteJSON(w, http.StatusOK, map[string]interface{}{
 		"analysis": analysis,
 		"period":   fmt.Sprintf("%s to %s", startDate, endDate),
 		"count":    len(analysis),
@@ -1431,5 +1431,5 @@ type ProductSalesAnalysis struct {
 // Helper functions for JSON responses
 
 // Using SDK response functions
-// sdk.WriteJSON is now sdk.WriteJSON
-// sdk.WriteError is now sdk.WriteError
+// pluginutil.WriteJSON is now pluginutil.WriteJSON
+// pluginutil.WriteError is now pluginutil.WriteError
